@@ -11,9 +11,18 @@
 
 ## 0. Quick orientation
 
-- **What this is:** an AOSP fork (`android-15.0.0_r1`) for QA Lab use. First target is the x86_64 emulator (`qalos_emulator-userdebug`); second target is Pixel 7 Pro (`qalos_cheetah-userdebug` / `qalos_cheetah_slim-userdebug`, device tree is AOSP-public `device/google/pantah`, blobs from driver zips — see `device/google/cheetah/README.md`). Two further Pixel 7 Pro variants bundle the `aqa_server` REST/automation daemon: `aqa_cheetah_full-userdebug` and `aqa_cheetah_slim-userdebug` — see [`vendor/aqa/README.md`](vendor/aqa/README.md).
+- **What this is:** an AOSP fork (`android-15.0.0_r1`) for QA Lab use. First target is the x86_64 emulator (`qalos_emulator-trunk_staging-userdebug`); second target is Pixel 7 Pro (`qalos_cheetah-userdebug` / `qalos_cheetah_slim-userdebug`, device tree is AOSP-public `device/google/pantah`, blobs from driver zips — see `device/google/cheetah/README.md`). Two further Pixel 7 Pro variants bundle the `aqa_server` REST/automation daemon: `aqa_cheetah_full-userdebug` and `aqa_cheetah_slim-userdebug` — see [`vendor/aqa/README.md`](vendor/aqa/README.md).
 
-- **Three build paths:** Local Linux box (primary), DigitalOcean droplet (fallback #1), Aliyun ECS (fallback #2), GCP Compute Engine (fallback #3).
+- **Current build mode: local only** (decided 2026-12-13). Builds and runs
+ happen on the local Linux box — AOSP is built with `m` and exercised under
+ Cuttlefish (`launch_cvd`), no emulator, no cloud. The cloud paths are
+ **parked**: the scripts and docs are kept working, but nothing is
+ provisioned and no cloud credentials are needed to work on this repo today.
+ Do not spin up cloud capacity unless explicitly asked.
+
+- **Four build paths, one active:** Local Linux box (active),
+ DigitalOcean droplet (fallback #1, parked), Aliyun ECS (fallback #2,
+ parked), GCP Compute Engine (fallback #3, parked).
 
 - **Cloud SSH transport:** All three cloud paths use **native SSH** to talk to the build instance. The GCP path uses Windows OpenSSH (`C:\Windows\System32\OpenSSH\ssh.exe`) on the host because the gcloud SDK hardcodes PuTTY/Plink which fails against modern Linux VMs (see §7.6).
 
@@ -388,6 +397,13 @@ To run the same checks locally, see [CONTRIBUTING.md](CONTRIBUTING.md) §"Run th
 `main` is protected: no PR can merge without an approved review. The exact rules (require-approvals=1, dismiss-stale-reviews, require-code-owner-reviews, linear-history, the six required status checks, etc.) are documented in [BRANCH_PROTECTION.md](BRANCH_PROTECTION.md) along with the `gh api` command to apply them. This is a GitHub-side setting; nothing in the repo enforces it directly.
 
 ## 5. Workflows
+
+> **Status (2026-12-13): local builds only.** §5.1 (local build) and §5.1.1
+> (Cuttlefish) are the live flows. §5.2–§5.4 (DigitalOcean, Aliyun, GCP) are
+> **parked** — kept maintained as fallbacks, but nothing is provisioned and
+> no cloud credentials are required to work on this repo today. Treat the
+> cloud sections as reference for when we deliberately re-enable them, not as
+> instructions to follow now.
 
 ### 5.1 Local build (main flow)
 
@@ -2210,7 +2226,12 @@ Linux instance.
  module" errors), and `/dev/vhost-vsock` left at `root:kvm 0660` (`crosvm`
  exits with `Permission denied`).
 
-- **Cloud is a fallback.** DO has the battle-tested scripts (`doctl-*.ps1`); Aliyun is the LLM-driven path (read [`tools/aliyun/AGENTS.md`](tools/aliyun/AGENTS.md)) for China-region runs; GCP is the cheapest and fastest new-account path (`gcp-*.ps1`, ~$0.76 for a 6h build, no gates).
+- **Cloud is parked — we build locally.** The DO / Aliyun / GCP scripts are
+ kept working as fallbacks but are **not provisioned**; don't create cloud
+ resources unless asked. For reference when we re-enable them: DO has the
+ battle-tested scripts (`doctl-*.ps1`); Aliyun is the LLM-driven path (read
+ [`tools/aliyun/AGENTS.md`](tools/aliyun/AGENTS.md)); GCP is the cheapest
+ new-account path (`gcp-*.ps1`, ~$0.76 for a 6h Spot build).
 
 - **The on-host build is `do-build.sh`.** All three cloud paths invoke it. Don't fork it.
 

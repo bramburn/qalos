@@ -4,6 +4,13 @@ sidebar_position: 4
 
 # Aliyun build (fallback #2)
 
+:::caution Parked — we build locally for now
+Nothing on this page is provisioned. Since 2026-12-13 the active build path is
+the local Linux box ([local build](local-build.md) → [Cuttlefish](cuttlefish-local.md)).
+Keep this page as the reference for deliberately re-enabling the China-region
+path; don't create ECS instances or OSS buckets unless asked.
+:::
+
 The Aliyun path is the right pick when you need a China-region run, when DO
 is unavailable, or when Aliyun's spot pricing on the chosen instance type
 is better. As of 2026-09-09 the build is **LLM-driven, not script-driven**
@@ -120,7 +127,7 @@ mavis cron create --cron_name "qalos-build-<NAME>" --schedule "*/10 * * * *" `
 ```
 
 The on-host `do-build.sh` runs the same way it does for DO and GCP: preflight
-(api-stubs-docs-non-updatable) → `repo sync` → `lunch qalos_emulator-userdebug`
+(api-stubs-docs-non-updatable) → `repo sync` → `lunch qalos_emulator-trunk_staging-userdebug`
 → `m -jN` → write artifacts → write the token-gated download URL.
 
 The artifacts land in `out/aliyun-build/` after you curl them down via the
