@@ -4,6 +4,13 @@ sidebar_position: 5
 
 # GCP build (fallback #3)
 
+:::caution Parked — we build locally for now
+Nothing on this page is provisioned. Since 2026-12-13 the active build path is
+the local Linux box ([local build](local-build.md) → [Cuttlefish](cuttlefish-local.md)).
+Keep this page as the reference for deliberately re-enabling the cheapest
+new-account path; don't create GCP instances unless asked.
+:::
+
 The GCP path is the cheapest and fastest **new-account** cloud build path. No risk-control gates, $0 idle cost, ~$0.76 for a 6-hour Spot build on `c3d-highcpu-16`. The scripts mirror the DO and Aliyun orchestrators, with GCP Compute Engine primitives (instances, persistent disk snapshots, Spot, default-allow-ssh firewall).
 
 ## Prerequisites

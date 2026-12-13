@@ -17,8 +17,9 @@ The fork is bare-bones: same kernel, same HALs as upstream AOSP, with a custom p
 | I want to... | Then read... |
 | --- | --- |
 | Build on my Linux box in 1-4 hours | [Local build](https://bramburn.github.io/qalos/docs/getting-started/local-build) |
-| Build on DigitalOcean (clean-room CI) | [DO build](https://bramburn.github.io/qalos/docs/getting-started/do-build) |
-| Build on Alibaba Cloud / Aliyun (China region, cheap) | [Aliyun build](https://bramburn.github.io/qalos/docs/getting-started/aliyun-build) |
+| Build **and boot** it locally under Cuttlefish (verified) | [Cuttlefish on a local box](https://bramburn.github.io/qalos/docs/getting-started/cuttlefish-local) |
+| Build on DigitalOcean (clean-room CI) — *parked* | [DO build](https://bramburn.github.io/qalos/docs/getting-started/do-build) |
+| Build on Alibaba Cloud / Aliyun (China region, cheap) — *parked* | [Aliyun build](https://bramburn.github.io/qalos/docs/getting-started/aliyun-build) |
 | Understand the architecture and design rules | [Architecture overview](https://bramburn.github.io/qalos/docs/architecture/overview) |
 | Add a feature, fix a bug, send a PR | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Browse the API / folder reference | [Reference](https://bramburn.github.io/qalos/docs/reference/folder-structure) |
@@ -60,7 +61,19 @@ m -j$(nproc)
 
 The three images you want land in `~/aosp/out/target/product/qalos_emulator/`: `system.img`, `boot.img`, `userdata.img`.
 
-## Two cloud fallbacks
+## Build status: local only, for now
+
+> **We build locally.** As of 2026-12-13, the only active build path is the
+> local Linux box: `repo sync` → `apply-qalos.sh` → `lunch` → `m` → run under
+> Cuttlefish. Cloud fallbacks are parked (scripts and docs kept working,
+> nothing provisioned, no cloud credentials needed). See
+> [Cuttlefish on a local box](https://bramburn.github.io/qalos/docs/getting-started/cuttlefish-local/)
+> for the verified end-to-end baseline.
+
+## Cloud fallbacks (parked)
+
+Kept maintained for when we deliberately re-enable a clean-room CI path.
+Nothing below is provisioned right now.
 
 | | DigitalOcean | Aliyun (China) |
 | --- | --- | --- |
@@ -83,7 +96,7 @@ Full walkthroughs in the [docs site](https://bramburn.github.io/qalos/docs/getti
 
 | Resource | Standing | Per build |
 | --- | --- | --- |
-| Local Linux box | $0 (your hardware, your power) | $0 |
+| Local Linux box **(active)** | $0 (your hardware, your power) | $0 |
 | DO `qalos-build-warm` snapshot (fallback only) | $0.40/month | — |
 | DO Spaces (fallback only) | $5/month | — |
 | DO build droplet (c-8) | $0 | $0.50-0.80 |

@@ -4,6 +4,13 @@ sidebar_position: 3
 
 # DigitalOcean build (fallback #1)
 
+:::caution Parked — we build locally for now
+Nothing on this page is provisioned. Since 2026-12-13 the active build path is
+the local Linux box ([local build](local-build.md) → [Cuttlefish](cuttlefish-local.md)).
+Keep this page as the reference for deliberately re-enabling the clean-room
+path; don't create droplets or Spaces buckets unless asked.
+:::
+
 The clean-room CI path. Picks up when your local box is unavailable, or when you need a build that proves nothing on your local machine is influencing the result. The DO scripts are the **most battle-tested** of the cloud paths — they have all four safety nets in production.
 
 ## Prerequisites

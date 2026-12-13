@@ -4,6 +4,11 @@ sidebar_position: 5
 
 # AOSP source migration to Aliyun
 
+:::caution Parked — we build locally for now
+This migration recipe belongs to the parked Aliyun path. Since 2026-12-13 we
+build on the local Linux box and do not ship source trees to the cloud.
+:::
+
 > **Read this before your first Aliyun build.** It documents the
 > recipe proven on 2026-09-11 to ship a 35.5 GB compressed AOSP
 > source tree from a UK home Linux box into a `cn-guangzhou` Aliyun

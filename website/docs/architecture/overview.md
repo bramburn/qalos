@@ -6,15 +6,24 @@ sidebar_position: 2
 
 The opinionated design rules that govern every script in `tools/`. The canonical source is [`AGENTS.md`](https://github.com/bramburn/qalos/blob/main/AGENTS.md) in the repo root.
 
-## Three build paths
+## Build paths
 
-| Path | When to use | Standing cost | Per-build cost | Build time |
-| --- | --- | --- | --- | --- |
-| **Local Linux box** (primary) | Day-to-day dev, fast iteration | $0 | $0 | 1-4 h |
-| **DigitalOcean droplet** (fallback #1) | Clean-room CI, share a build | ~$5.40/mo | $0.50-0.80 | 2-4 h |
-| **Aliyun ECS** (fallback #2) | China region, cheaper spot | ~¥1-6/mo | ¥7-14 | 2-4 h |
+:::note Current status — local only (2026-12-13)
+Only the local Linux box is active. The cloud paths are parked: scripts and
+docs stay maintained, but nothing is provisioned and no cloud credentials are
+needed. Do not create cloud resources unless asked.
+:::
 
-**Default to local.** Cloud is a fallback, not the default.
+| Path | Status | When to use | Standing cost | Per-build cost | Build time |
+| --- | --- | --- | --- | --- | --- |
+| **Local Linux box** | **Active** | Everything, day to day | $0 | $0 | 1-4 h (2 h 15 m measured on a 32-core box) |
+| **DigitalOcean droplet** (fallback #1) | Parked | Clean-room CI, share a build | ~$5.40/mo | $0.50-0.80 | 2-4 h |
+| **Aliyun ECS** (fallback #2) | Parked | China region, cheaper spot | ~¥1-6/mo | ¥7-14 | 2-4 h |
+| **GCP Compute Engine** (fallback #3) | Parked | Cheapest new-account path | $0 idle | ~$0.76 | 2-4 h |
+
+**Default to local.** Cloud is a fallback, not the default — and right now it is
+not even that: it is parked. Local build → local run under Cuttlefish is the
+whole loop (see [Cuttlefish on a local box](../getting-started/cuttlefish-local.md)).
 
 ## The single source of truth
 

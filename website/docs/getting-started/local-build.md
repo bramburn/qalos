@@ -92,6 +92,7 @@ ccache -s
 
 ## What's next
 
-- Want to share a build? → [DO build](do-build.md) or [Aliyun build](aliyun-build.md)
+- Want to **boot** what you just built? → [Cuttlefish on a local box](cuttlefish-local.md) — the verified path from images to a running device with `adb` and a WebRTC screen.
 - Want to add a feature? → [How to contribute](../contributing/how-to-contribute.md)
 - Hit a build error? → check the [Troubleshooting](https://source.android.com/docs/setup/build/building#troubleshooting) page in the AOSP docs first, then open an issue if the bug is in qalos.
+- Want to share a build? → [DO build](do-build.md) or [Aliyun build](aliyun-build.md) — **parked**; we build locally for now.

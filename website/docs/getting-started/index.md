@@ -4,34 +4,44 @@ sidebar_position: 1
 
 # Getting started
 
-Three ways to build qalos, ordered by what you should pick first.
+:::note Current status — local builds only (2026-12-13)
+We build and run qalos on the local Linux box. The cloud paths are **parked**:
+their scripts and docs stay maintained as fallbacks, but nothing is
+provisioned and no cloud credentials are needed to work on this repo today.
+:::
 
-## 1. Local Linux box (primary)
+## The active path
 
-The right choice for day-to-day dev. ~$0 marginal cost, no rate limits, no SSH round-trip.
+### 1. Local Linux box
 
-**Prereqs:** Ubuntu 22.04+, 16 GB+ RAM, 200+ GB free disk.
+The only active build path. ~$0 marginal cost, no rate limits, no SSH
+round-trip — and it is the path that has been verified end to end.
+
+**Prereqs:** Ubuntu 22.04+ (24.04 works), 16 GB+ RAM (32 GB recommended),
+200+ GB free disk.
 
 → [Local build walkthrough](local-build.md)
+→ [Cuttlefish on a local box](cuttlefish-local.md) — build **and boot** it
 
-## 2. DigitalOcean droplet (fallback #1)
+The verified baseline (2026-12-13) was an AOSP 15 `android15-qpr2-release`
+tree built with `m -j24` in **2 h 15 m** and booted under Cuttlefish:
+`VIRTUAL_DEVICE_BOOT_COMPLETED`, `adb -s 127.0.0.1:6520 shell` working, WebRTC
+UI on `https://localhost:8443`. See the Cuttlefish page for the exact host
+setup and the four failure modes that waste a day if you don't know them.
 
-The right choice when you need a clean-room build (proves nothing on your local box is influencing the result), or you're sharing a build with a colleague.
+## Parked fallbacks
 
-**Standing cost:** ~$5.40/month (Spaces + warm snapshot).
-**Per build:** ~$0.50-0.80 (c-8).
+Kept working so we can re-enable a clean-room CI path deliberately. Do not
+provision these unless someone asks.
 
-→ [DO build walkthrough](do-build.md)
+| Path | Standing cost | Per build | Why you'd re-enable it |
+| --- | --- | --- | --- |
+| [DigitalOcean droplet](do-build.md) | ~$5.40/month (Spaces + warm snapshot) | ~$0.50-0.80 | Clean-room build that proves nothing on your box is influencing the result; sharing a build with a colleague |
+| [Aliyun ECS](aliyun-build.md) | ~¥1/month (warm custom image) | ~¥7-14 | China-region run, or when DO is unavailable |
+| [GCP Compute Engine](gcp-build.md) | $0 idle | ~$0.76 | Cheapest and fastest new-account path, no risk-control gates |
 
-## 3. Aliyun ECS (fallback #2)
+## What's the same everywhere
 
-The right choice when you need a China-region run, when DO is unavailable, or when Aliyun's spot pricing on the chosen instance type is better.
-
-**Standing cost:** ~¥1/month (warm custom image).
-**Per build:** ~¥7-14 (ecs.u1-c1m8.2xlarge spot, 6h).
-
-→ [Aliyun build walkthrough](aliyun-build.md)
-
-## What's the same on all three
-
-The AOSP build steps. The on-host script `tools/do-build.sh` is identical for local, DO, and Aliyun — only the way you launch and the way you ssh/connect differ. See [Architecture overview](../architecture/overview.md).
+The AOSP build steps. `tools/do-build.sh` is the single on-host build script —
+identical for local, DO, Aliyun and GCP; only the way you launch the machine
+and the way you connect differ. See [Architecture overview](../architecture/overview.md).
