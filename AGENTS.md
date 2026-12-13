@@ -413,10 +413,87 @@ repo init -u https://github.com/bramburn/qalos -b main
 repo sync -c -j8 --no-tags --no-clone-bundle
 ../qalos/tools/apply-qalos.sh
 . build/envsetup.sh
-lunch qalos_emulator-userdebug
+lunch qalos_emulator-trunk_staging-userdebug
 m -j$(nproc)
-```text
+```
+
 Full walkthrough: <https://bramburn.github.io/qalos/docs/getting-started/local-build/>
+
+### 5.1.1 Cuttlefish on the local box (verified 2026-12-13)
+
+AOSP 15's cuttlefish target was built **and booted** end-to-end on a bare-metal
+Ubuntu 24.04 box (32 cores / 60 GB / AMD SVM, 916 GB NVMe). Full page:
+<https://bramburn.github.io/qalos/docs/getting-started/cuttlefish-local/>
+
+Verified baseline: `android15-qpr2-release` (`BUILD_ID=BP1A.250505.005`),
+`lunch aosp_cf_x86_64_phone-bp1a-userdebug`, `m -j24` -> **2 h 15 m**,
+`VIRTUAL_DEVICE_BOOT_COMPLETED`, `adb -s 127.0.0.1:6520 shell` works,
+`https://localhost:8443` -> HTTP 200, `sys.boot_completed=1`,
+`ro.hardware=cutf_cvm`.
+
+Four rules that save a day of debugging:
+
+1. **Fetch AOSP through the `/a/` authenticated endpoint.** With
+ `--partial-clone --clone-filter=blob:none`, blobs are fetched lazily long
+ after `repo sync` reports success. On the anonymous endpoint the Gerrit
+ cookies are ignored, so those lazy fetches hit rate limits and fail
+ silently: you get a burst of `Cannot initialize work tree` errors while
+ `repo sync` still **exits 0**, leaving projects with a valid `HEAD` but an
+ **empty working tree**. The build then fails with bogus "depends on
+ undefined module" errors (`libphonenumber-platform`,
+ `libopenscreen-discovery`, ...). Fix: init with
+ `-u https://android.googlesource.com/a/platform/manifest`, rewrite
+ `remote.aosp.url` on projects already on disk, re-sync. See the docs page.
+
+2. **`lunch` takes three fields on AOSP 15**: `<product>-<release>-<variant>`.
+ `qalos_emulator-trunk_staging-userdebug`, never the 2-field form. The
+ release segment is a flag-release label (`trunk_staging`, `bp1a`,
+ `aosp_current`, ...), not a build id — `ls build/release/release_configs/`
+ enumerates what your tree accepts.
+
+3. **Install the cuttlefish debs for scaffolding only.** `cuttlefish-base` /
+ `cuttlefish-user` from
+ `us-apt.pkg.dev/projects/android-cuttlefish-artifacts` give you the
+ `cvdnetwork` group, udev rules, the `cvd` CLI, and
+ `cuttlefish-host-resources.service` (which creates and NATs the
+ `cvd-ebr` / `cvd-wbr` bridges — that is what replaces the old per-user
+ sudoers TAP setup; no sudoers file is installed or needed). Do **not** run
+ the `launch_cvd` / `run_cvd` / `assemble_cvd` they install under
+ `/usr/lib/cuttlefish-common/bin/` — run the ones your build produced in
+ `out/host/linux-x86/bin/`, which are matched to your images by
+ construction. (This is why the verified baseline sits on an **Android 15**
+ branch at all: `android17-qpr2-release` replaced those binaries with stubs
+ that print `Migrated executable ... go/cf-host-tool-mixing`, so a
+ `launch_cvd` from an Android 17 tree cannot work.)
+
+4. **`/dev/vhost-vsock` must be world-readable.** Default is `root:kvm 0660`;
+ without a udev rule `crosvm` dies with `failed to open virtual socket device
+ /dev/vhost-vsock: Permission denied`, which reads like a VM bug but is a
+ permissions bug. Add `MODE="0666"` rules for `kvm`, `vhost-vsock` and
+ `vhost-net` in `/etc/udev/rules.d/99-kvm4all.rules`, then
+ `udevadm control --reload-rules && udevadm trigger`.
+
+Launch (wrap in `sg cvdnetwork` if the shell predates `usermod -aG`):
+
+```bash
+cd ~/aosp15
+source build/envsetup.sh
+lunch aosp_cf_x86_64_phone-bp1a-userdebug
+sg cvdnetwork -c "cd $HOME/aosp15 && out/host/linux-x86/bin/launch_cvd \
+  --daemon --report_anonymous_usage_stats=n"
+```
+
+Then `adb connect 127.0.0.1:6520` / `adb -s 127.0.0.1:6520 shell`, or
+<https://localhost:8443> for the WebRTC UI. Stop with
+`out/host/linux-x86/bin/stop_cvd`.
+
+`cvd status` from the deb reports `no devices present` even while the device
+is running: it only tracks instances `cvd` itself created. Use `adb devices`
+or `pgrep -f crosvm` instead.
+
+Cuttlefish is image-agnostic — the same host setup runs a `qalos_emulator`
+build by pointing `--product_path` at that target's `out` directory. Only the
+`lunch` combo and product output path differ.
 
 ### 5.2 DigitalOcean fallback (existing)
 
@@ -2121,6 +2198,17 @@ Linux instance.
 ## 10. TL;DR
 
 - **Build locally.** 16 GB+ RAM, 200+ GB disk, Ubuntu 22.04+.
+
+- **Cuttlefish runs the build locally on the same box — no emulator, no cloud.**
+ `lunch aosp_cf_x86_64_phone-bp1a-userdebug` then
+ `out/host/linux-x86/bin/launch_cvd --daemon`, then
+ `adb -s 127.0.0.1:6520 shell` / <https://localhost:8443>. Verified end-to-end
+ 2026-12-13 (2 h 15 m build, `VIRTUAL_DEVICE_BOOT_COMPLETED`). See §5.1.1 and
+ <https://bramburn.github.io/qalos/docs/getting-started/cuttlefish-local/>.
+ Two things break it silently: fetching AOSP from the **anonymous** endpoint
+ (partial-clone checkouts land empty and the build reports bogus "undefined
+ module" errors), and `/dev/vhost-vsock` left at `root:kvm 0660` (`crosvm`
+ exits with `Permission denied`).
 
 - **Cloud is a fallback.** DO has the battle-tested scripts (`doctl-*.ps1`); Aliyun is the LLM-driven path (read [`tools/aliyun/AGENTS.md`](tools/aliyun/AGENTS.md)) for China-region runs; GCP is the cheapest and fastest new-account path (`gcp-*.ps1`, ~$0.76 for a 6h build, no gates).
 

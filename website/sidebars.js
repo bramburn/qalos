@@ -12,6 +12,7 @@ const sidebars = {
       items: [
         'getting-started/index',
         'getting-started/local-build',
+ 'getting-started/cuttlefish-local',
         'getting-started/do-build',
         'getting-started/aliyun-build',
         'getting-started/aosp-source-migration',
